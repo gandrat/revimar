@@ -2,7 +2,7 @@
 ## Deriving benthic light availability from CMEMS NetCDF data and combining with Geomorphology
 
 # 1. Loading Packages and Data ----
-packages <- c('terra', 'sf','dplyr','ggplot2','scales')
+packages <- c('terra', 'sf','dplyr','ggplot2','scales','rmapshaper')
 
 # Dynamically check, install, and load required packages
 package.check <- lapply(packages, FUN = function(x) {
@@ -23,17 +23,17 @@ bat <- rast('data/processed/bathymetry_gebco.tif')
 
 # 2. Temporal Aggregation of Zeu ----
 # # Load the Copernicus CMEMS Euphotic Depth (Zeu) NetCDF file.
-zeu <- rast('data/raw/cmems_zeu/cmems_mod_glo_bgc_my_0.083deg-lmtl_P1D-i_1773341382551.nc')
+# zeu <- rast('data/raw/cmems_zeu/cmems_mod_glo_bgc_my_0.083deg-lmtl_P1D-i_1773341382551.nc')
 
 # Calculate the cell-wise median across all time layers to get a climatological baseline
-zeu_med <- median(zeu, na.rm = TRUE)
+# zeu_med <- median(zeu, na.rm = TRUE)
 
 # 3. Spatial Alignment (Resampling and Cropping) ----
 # Project to Albers Equal Area and mask to match bathymetry exactly
-zeu_med <- project(zeu_med, l1)
-zeu_med <- mask(zeu_med, bat)
-plot(zeu_med)
-writeRaster(zeu_med, 'data/processed/zeu_cmems_2024.tif', overwrite = TRUE)
+# zeu_med <- project(zeu_med, l1)
+# zeu_med <- mask(zeu_med, bat)
+# plot(zeu_med)
+# writeRaster(zeu_med, 'data/processed/zeu_cmems_2024.tif', overwrite = TRUE)
 
 # 4. Defining the Euphotic Benthos ----
 # Create a boolean mask to identify where sunlight reaches the seafloor.
@@ -110,8 +110,8 @@ geom_photic_id <- classify(geom_photic, alpha_matrix)
 geom_photic_id <- as.factor(geom_photic_id)
 
 habitat_table <- data.frame(
-  ID = 1:9,
-  Habitat_Zone = c(
+  habitat_en = 1:9,
+  habitat_en = c(
     "A1. Euphotic Shelf",
     "A2. Mesophotic Shelf",
     "B3. Bathyal Slope",
@@ -153,20 +153,20 @@ photic_summary$value <- 1:9
 ## 10.1. Plot areas ----
 habitat_reference <- data.frame(
   value = 1:9,
-  Habitat_Zone = habitat_table$Habitat_Zone,
+  habitat_en = habitat_table$habitat_en,
   color = color_table$color
 )
 
 plot_data <- photic_summary %>%
   left_join(habitat_reference, by = "value") %>%
-  select(value, count = count, color, Habitat_Zone)
+  select(value, count = count, color, habitat_en)
 
 # Preserve order for the chart (reversed so A1 is on top when flipped)
-plot_data$Habitat_Zone <- factor(plot_data$Habitat_Zone, levels = rev(habitat_reference$Habitat_Zone))
-custom_colors <- setNames(plot_data$color, plot_data$Habitat_Zone)
+plot_data$habitat_en <- factor(plot_data$habitat_en, levels = rev(habitat_reference$habitat_en))
+custom_colors <- setNames(plot_data$color, plot_data$habitat_en)
 
 ## 10.2. Generating the Bar Chart (ggplot2) ----
-ggplot(plot_data, aes(x = Habitat_Zone, y = count / sum(count), fill = Habitat_Zone, color = Habitat_Zone)) +
+ggplot(plot_data, aes(x = habitat_en, y = count / sum(count), fill = habitat_en, color = habitat_en)) +
   geom_bar(stat = "identity") +
   coord_flip() +
   scale_fill_manual(values = custom_colors) +
@@ -188,3 +188,134 @@ writeRaster(geom_photic_id,
             'outputs/l2_biological_zones.tif', 
             datatype = "INT1U",
             overwrite = TRUE)
+
+
+# 12. Vector Conversion and Identical Symbology Export (GPKG + EN/PT QML) ----
+# Build bilingual reference table matching the exact L2 raster RAT and palette
+l2_reference <- data.frame(
+  id = habitat_table$habitat_en,
+  habitat_en = habitat_table$habitat_en,
+  habitat_pt = c(
+    "A1. Plataforma Eufótica",
+    "A2. Plataforma Mesofótica",
+    "B3. Talude Batial",
+    "C3. Sopé Continental Batial",
+    "C4. Sopé Continental Abissal",
+    "D4. Bacia Oceânica Abissal",
+    "E1. Monte Submarino Eufótico",
+    "E2. Monte Submarino Mesofótico",
+    "E3. Monte Submarino Batial"
+  ),
+  color = color_table$color,
+  stringsAsFactors = FALSE
+)
+
+# Convert raster to dissolved polygons and split into singlepart geometries
+l2_vec <- as.polygons(geom_photic_id, dissolve = TRUE)
+l2_vec <- disagg(l2_vec)
+
+# Attach bilingual labels, sequential IDs, and exact hex colors
+l2_vec <- merge(
+  l2_vec,
+  l2_reference,
+  by    = "habitat_en",
+  all.x = TRUE
+)
+
+# Reorder attribute columns cleanly
+l2_vec <- l2_vec[, c("id", "habitat_en", "habitat_pt", "color")]
+
+gpkg_out <- "outputs/revimar_benthic_habitats.gpkg"
+if (file.exists(gpkg_out)) unlink(gpkg_out)
+
+# Export native GeoPackage (same CRS as the raster)
+writeVector(
+  l2_vec,
+  gpkg_out,
+  layer     = "l2_biological_zones",
+  overwrite = TRUE
+)
+
+# Helper function to generate a QGIS-compatible categorized QML style (3.4+)
+build_qgis_qml <- function(rat_df,
+                           attr_field  = "habitat_en",
+                           label_field = "habitat_en",
+                           color_field = "color") {
+  rat_df <- rat_df[order(rat_df[[attr_field]]), ]
+  n <- nrow(rat_df)
+  
+  categories_xml <- character(n)
+  symbols_xml    <- character(n)
+  
+  for (i in seq_len(n)) {
+    sym_idx <- i - 1
+    val     <- rat_df[[attr_field]][i]
+    lbl     <- rat_df[[label_field]][i]
+    rgb_val <- col2rgb(rat_df[[color_field]][i])
+    rgba    <- paste(rgb_val[1], rgb_val[2], rgb_val[3], 255, sep = ",")
+    
+    categories_xml[i] <- sprintf(
+      '      <category value="%s" label="%s" symbol="%d" render="true"/>',
+      val, lbl, sym_idx
+    )
+    
+    symbols_xml[i] <- sprintf(paste0(
+      '      <symbol type="fill" name="%d" alpha="1" clip_to_extent="1">\n',
+      '        <layer class="SimpleFill" pass="0" enabled="1" locked="0">\n',
+      '          <prop k="color" v="%s"/>\n',
+      '          <prop k="outline_style" v="no"/>\n',
+      '          <prop k="style" v="solid"/>\n',
+      '        </layer>\n',
+      '      </symbol>'
+    ), sym_idx, rgba)
+  }
+  
+  paste0(
+    '<!DOCTYPE qgis PUBLIC \'http://mrcc.com/qgis.dtd\' \'SYSTEM\'>\n',
+    '<qgis styleCategories="Symbology" version="3.4.0">\n',
+    '  <renderer-v2 type="categorizedSymbol" attr="', attr_field,
+    '" forceraster="0" enableorderby="0" symbollevels="0">\n',
+    '    <categories>\n',
+    paste(categories_xml, collapse = "\n"), '\n',
+    '    </categories>\n',
+    '    <symbols>\n',
+    paste(symbols_xml, collapse = "\n"), '\n',
+    '    </symbols>\n',
+    '  </renderer-v2>\n',
+    '</qgis>\n'
+  )
+}
+
+# Export English QML (auto-loaded by QGIS with the GPKG)
+qml_l2_en <- build_qgis_qml(l2_reference, attr_field = "id", label_field = "habitat_en")
+writeLines(enc2utf8(qml_l2_en), "outputs/l2_biological_zones.qml", useBytes = TRUE)
+
+# Export Portuguese QML (UTF-8 encoded to preserve accents)
+qml_l2_pt <- build_qgis_qml(l2_reference, attr_field = "id", label_field = "habitat_pt")
+writeLines(enc2utf8(qml_l2_pt), "outputs/l2_biological_zones_pt.qml", useBytes = TRUE)
+
+
+# 13. Web-Ready Vector Export (WGS 84 GeoJSON for SeaSketch / Mapbox) ----
+l2_wgs84 <- project(l2_vec, "EPSG:4326")
+
+if (requireNamespace("rmapshaper", quietly = TRUE)) {
+  l2_web_sf <- sf::st_as_sf(l2_wgs84)
+  l2_web_sf <- rmapshaper::ms_simplify(
+    l2_web_sf,
+    keep        = 0.10,
+    keep_shapes = TRUE
+  )
+  sf::st_write(
+    l2_web_sf,
+    "outputs/l2_biological_zones_web.geojson",
+    delete_dsn = TRUE,
+    quiet      = TRUE
+  )
+} else {
+  writeVector(
+    l2_wgs84,
+    "outputs/l2_biological_zones_web.geojson",
+    filetype  = "GeoJSON",
+    overwrite = TRUE
+  )
+}
