@@ -38,6 +38,8 @@ bat <- rast('data/processed/bathymetry_gebco.tif')
 # 4. Defining the Euphotic Benthos ----
 # Create a boolean mask to identify where sunlight reaches the seafloor.
 zeu_med<-rast('data/processed/zeu_cmems_2024.tif')
+zeu_med<-project(zeu_med,bat)
+zeu_med <- mask(zeu_med, bat)
 zeu_bat <- zeu_med >= (bat * -1)
 plot(zeu_bat, main = "Light Reaches Bottom (Euphotic)")
 writeRaster(zeu_bat, 'data/processed/zeu_boolean.tif', overwrite = TRUE)
@@ -110,7 +112,7 @@ geom_photic_id <- classify(geom_photic, alpha_matrix)
 geom_photic_id <- as.factor(geom_photic_id)
 
 habitat_table <- data.frame(
-  habitat_en = 1:9,
+  id = 1:9,
   habitat_en = c(
     "A1. Euphotic Shelf",
     "A2. Mesophotic Shelf",
@@ -144,6 +146,7 @@ color_table <- data.frame(
 
 coltab(geom_photic_id) <- color_table
 plot(geom_photic_id, main = "Benthic Habitats of the Brazilian Margin (L2)")
+
 
 # 10. Statistical Summary and Export (km²) ----
 photic_summary <- as.data.frame(freq(geom_photic_id))
@@ -184,6 +187,21 @@ ggplot(plot_data, aes(x = habitat_en, y = count / sum(count), fill = habitat_en,
 ggsave('figures/l2_area.jpg', width = 20, height = 15, dpi = 150, units = 'cm', bg = 'white')
 
 # 11. Export data ----
+
+
+# Generate final cartographic visualization
+
+jpeg(filename = "figures/l2_benthic_habitats.jpg", 
+     width = 40, height = 45, units = "cm", res = 300)
+
+plot(geom_photic_id, 
+     main     = "Benthic Habitats of the Brazilian Margin (L2)",
+     mar      = c(3, 3, 3, 26),
+     cex.main = 2,
+     plg      = list(cex = 1.3))
+
+dev.off()
+
 writeRaster(geom_photic_id, 
             'outputs/l2_biological_zones.tif', 
             datatype = "INT1U",
@@ -226,13 +244,13 @@ l2_vec <- merge(
 l2_vec <- l2_vec[, c("id", "habitat_en", "habitat_pt", "color")]
 
 gpkg_out <- "outputs/revimar_benthic_habitats.gpkg"
-if (file.exists(gpkg_out)) unlink(gpkg_out)
 
 # Export native GeoPackage (same CRS as the raster)
 writeVector(
   l2_vec,
   gpkg_out,
   layer     = "l2_biological_zones",
+  insert = TRUE,
   overwrite = TRUE
 )
 

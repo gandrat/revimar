@@ -19,25 +19,29 @@ ss<-st_transform(ss,crs_albers_brasil)
 plot(ss)
 
 
-
-bat_dhn<-rast('data/raw/dtm_leplac/batimetria_dhn.tif')
-bat_dhn<-project(bat_dhn,crs_albers_brasil)
+###DHN----
+# bat_dhn<-rast('data/raw/dtm_leplac/batimetria_dhn.tif')
+# bat_dhn<-project(bat_dhn,crs_albers_brasil)
+# bat_dhn<-mask(bat_dhn,ss)
+# writeRaster(bat_dhn,'data/processed/bathymetry_dhn.tif',overwrite=T)
+bat_dhn<-rast('data/processed/bathymetry_dhn.tif')
 plot(bat_dhn)
-bat_dhn<-mask(bat_dhn,ss)
-writeRaster(bat_dhn,'data/processed/bathymetry_dhn.tif',overwrite=T)
 
 
-bat_gebco<-rast('data/raw/gebco/gebco_2026_n10.0_s-38.0_w-55.0_e-24.0_geotiff.tif')
-
-bat<-project(bat_gebco,crs_albers_brasil)
-plot(bat)
-bat<-mask(bat,ss)
-# bat<-subst(bat, from=0, to=NA)
-
-bat<-clamp(bat, upper = 0)
-plot(bat)
-
-writeRaster(bat,'data/processed/bathymetry_gebco.tif',overwrite=T)
+###GEBCO----
+# bat_gebco<-rast('data/raw/gebco/gebco_2026_n10.0_s-38.0_w-55.0_e-24.0_geotiff.tif')
+# 
+# bat<-project(bat_gebco,crs_albers_brasil)
+# bat<-project(bat_dhn,crs_albers_brasil)
+# plot(bat)
+# bat<-mask(bat,ss)
+# # bat<-subst(bat, from=0, to=NA)
+# 
+# bat<-clamp(bat, upper = 0)
+# plot(bat)
+# 
+# writeRaster(bat,'data/processed/bathymetry_gebco.tif',overwrite=T)
+bat<-rast('data/processed/bathymetry_gebco.tif')
 
 #Smooth bathymetry
 bat<- focal(bat, w = 7, fun = "mean", na.rm = TRUE)
@@ -62,49 +66,40 @@ plot(slope_degf)
 writeRaster(slope_degf,'data/processed/bathymetry_gebco_slope_smooth.tif',overwrite=T)
 
 
-# 3. Apply the Classification Logic (Sequential Map Algebra)-----
-# load('input_data/inputs_l1.Rda')
-plot(bat)
-
+# 3. Apply the Classification Logic (Sequential Map Algebra) ----
 benthic_zones <- rast(bat)
 values(benthic_zones) <- NA
 
+# Fill 1-pixel edge NAs created by terrain(slope) without expanding outside the bat mask
+slope_clean <- focal(slope_deg, w = 3, fun = "mean", na.policy = "only", na.rm = TRUE)
+slope_clean <- mask(slope_clean, bat)
 
 ## Class 4: Abyssal Plain / Ocean Basin ----
-# Everything deeper than the basin threshold, regardless of minor slope variations
-benthic_zones[is.na(benthic_zones) & 
-                bat <= -5000] <- 4
+# Everything deeper than -5000 m, regardless of minor slope variations
+benthic_zones[is.na(benthic_zones) & bat <= -5000] <- 4
 
-plot(benthic_zones)
-
-## Class 1: Continental Shelf (Plataforma Continental)------
+## Class 1: Continental Shelf (Plataforma Continental) ----
 # Everything shallower than the shelf break
-benthic_zones[bat >= -250 & 
-                slope_deg<0.5] <- 1
+benthic_zones[bat >= -250 & slope_clean < 0.5] <- 1
 benthic_zones[bat >= -90] <- 1
 
-plot(benthic_zones)
-
-## Class 2: Continental Slope (Talude Continental)--------
+## Class 2: Continental Slope (Talude Continental) ----
 # Intermediate depths with a steep gradient
-benthic_zones[is.na(benthic_zones) & 
-                bat >= -2500] <- 2
+benthic_zones[is.na(benthic_zones) & bat >= -2500] <- 2
+benthic_zones[is.na(benthic_zones) & slope_clean >= 0.5 & bat >= -3500] <- 2
 
-benthic_zones[is.na(benthic_zones) &
-                slope_deg>=.5 &
-                bat >= -3500] <- 2
+## Class 3: Continental Rise (Sopé Continental) ----
+# Close the gap: gentle areas between -2500 m and -3500 m (including slope < 0.08 deg)
+benthic_zones[is.na(benthic_zones) & !is.na(bat) & bat > -3500] <- 3
+# Deeper rise sectors (-5000 < bat <= -3500) that still maintain a gentle gradient
+benthic_zones[is.na(benthic_zones) & slope_clean >= 0.08] <- 3
 
-plot(benthic_zones)
+## Class 4 (Remaining): Abyssal Plain / Ocean Basin ----
+# Flat areas deeper than or equal to -3500 m (slope < 0.08 deg)
+benthic_zones[is.na(benthic_zones) & !is.na(bat) & bat <= -3500] <- 4
 
-## Class 3: Continental Rise (Sopé Continental)---------
-# The remaining unclassified areas (intermediate to deep waters with a gentle gradient)
-benthic_zones[is.na(benthic_zones) &
-                slope_deg>=0.1] <- 3
-
-
-benthic_zones[is.na(benthic_zones) & 
-                bat <= -3500] <- 4
-
+# Verify zero remaining unclassified ocean pixels
+print(global(!is.na(bat) & is.na(benthic_zones), "sum", na.rm = TRUE))
 plot(benthic_zones)
 
 # 4. Adding seamounts ----
@@ -116,7 +111,7 @@ plot(seamounts_rast)
 
 benthic_zones<-cover(seamounts_rast,benthic_zones)
 plot(benthic_zones)
-
+writeRaster(benthic_zones,'outputs/l1_benthic_provinces_raw.tif',overwrite=T)
 
 #5. Noize Reduction-----------
 
@@ -126,19 +121,21 @@ benthic_zones_m <- terra::sieve(benthic_zones,
                                 threshold = pixels_tresholds, 
                                 directions = 8)
 plot(benthic_zones_m)
+plot(benthic_zones)
 
 ## Focal filter---------
 
-focal_window <- matrix(1, nrow = 21, ncol = 21)
-benthic_zones_m <- focal(benthic_zones_m, w = focal_window, fun = 'modal', na.rm = TRUE)
-plot(benthic_zones_m)
+# focal_window <- matrix(1, nrow = 21, ncol = 21)
+# benthic_zones_m <- focal(benthic_zones_m, w = focal_window, fun = 'modal', na.rm = TRUE)
+# plot(benthic_zones_m)
 
 
 benthic_zones_m<-cover(seamounts_rast,benthic_zones_m)
 
-benthic_zones_c <- terra::sieve(benthic_zones_m, 
-                                threshold = 60000, 
+benthic_zones_c <- terra::sieve(benthic_zones_m,
+                                threshold = 60000,
                                 directions = 8)
+plot(benthic_zones_c)
 benthic_zones_final <- cover(seamounts_rast, benthic_zones_c)
 plot(benthic_zones_final)
 
@@ -175,8 +172,28 @@ levels(benthic_zones_final) <- habitat_table
 
 plot(benthic_zones_final)
 
-# 7. Export the final classified product----------
-# writeRaster(benthic_zones_final, "outputs/l1_benthic_provinces.tif", overwrite = TRUE)
+
+# 7. Export the final classified product ----
+# Generate final cartographic visualization
+
+jpeg(filename = "figures/l1_benthic_habitats.jpg", 
+     width = 40, height = 45, units = "cm", res = 300)
+
+plot(benthic_zones_final, 
+     main     = "Benthic Habitats of the Brazilian Margin (L1)",
+     mar      = c(3, 3, 3, 26),
+     cex.main = 2,
+     plg      = list(cex = 1.3))
+
+dev.off()
+
+writeRaster(
+  benthic_zones_final,
+  "outputs/l1_benthic_provinces.tif",
+  datatype  = "INT1U",
+  overwrite = TRUE,
+  gdal      = c("COMPRESS=DEFLATE")
+)
 
 # 8. Vector Conversion and Identical Symbology Export (GPKG + EN/PT QML) ----
 # Build bilingual reference table matching the exact L1 raster RAT and palette
@@ -215,7 +232,7 @@ if (file.exists(gpkg_out)) {
     l1_vec,
     filename  = gpkg_out,
     layer     = "l1_benthic_provinces",
-    insert    = TRUE,
+    insert    = FALSE,
     overwrite = TRUE
   )
 } else {

@@ -138,8 +138,7 @@ l3_vec <- disagg(l3_vec)
 l3_vec <- merge(
   l3_vec,
   final_rat,
-  by.x  = "habitat_en",
-  by.y  = "habitat_en",
+  by  = "habitat_en",
   all.x = TRUE
 )
 
@@ -149,7 +148,11 @@ l3_vec <- l3_vec[, c("ID_8bit", "id", "habitat_en", "habitat_pt", "color")]
 # Export native GeoPackage
 gpkg_out <- "outputs/revimar_benthic_habitats.gpkg"
 
-writeVector(l3_vec, gpkg_out, layer = "l3_benthic_habitats_substrate", insert = TRUE, overwrite=T)
+writeVector(l3_vec, 
+            gpkg_out, 
+            layer = "l3_benthic_habitats_substrate", 
+            insert = TRUE, 
+            overwrite=T)
 
 # Helper function to generate a QGIS-compatible categorized QML style (3.4+)
 build_qgis_qml <- function(rat_df,
