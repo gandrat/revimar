@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Tiago Gandra">
+<meta name="dcterms.date" content="2026-10-08">
+
+<title>REVIMAR-MAP: Benthic Marine Habitats Mapping – docs</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-d5ee58bd0dcd54652fce003310b3065e.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    </a>
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">docs</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <span class="nav-link">
+<span class="menu-text">about.qmd</span>
+    </span>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#project-overview" id="toc-project-overview" class="nav-link active" data-scroll-target="#project-overview">1. Project Overview</a>
+  <ul class="collapse">
+  <li><a href="#scripts-and-data" id="toc-scripts-and-data" class="nav-link" data-scroll-target="#scripts-and-data">1.1. Scripts and Data</a></li>
+  </ul></li>
+  <li><a href="#level-1---oceanic-provinces" id="toc-level-1---oceanic-provinces" class="nav-link" data-scroll-target="#level-1---oceanic-provinces">2. Level 1 - Oceanic Provinces</a>
+  <ul class="collapse">
+  <li><a href="#data-preparation-and-bathymetric-smoothing" id="toc-data-preparation-and-bathymetric-smoothing" class="nav-link" data-scroll-target="#data-preparation-and-bathymetric-smoothing">2.1. Data Preparation and Bathymetric Smoothing</a></li>
+  <li><a href="#slope-calculation" id="toc-slope-calculation" class="nav-link" data-scroll-target="#slope-calculation">2.2. Slope Calculation</a></li>
+  <li><a href="#sequential-map-algebra-province-classification" id="toc-sequential-map-algebra-province-classification" class="nav-link" data-scroll-target="#sequential-map-algebra-province-classification">2.3. Sequential Map Algebra (Province Classification)</a></li>
+  <li><a href="#seamounts-integration" id="toc-seamounts-integration" class="nav-link" data-scroll-target="#seamounts-integration">2.4. Seamounts Integration</a></li>
+  <li><a href="#noise-reduction-and-polishing" id="toc-noise-reduction-and-polishing" class="nav-link" data-scroll-target="#noise-reduction-and-polishing">2.5. Noise Reduction and Polishing</a></li>
+  </ul></li>
+  <li><a href="#level-2---biological-zones" id="toc-level-2---biological-zones" class="nav-link" data-scroll-target="#level-2---biological-zones">3. Level 2 - Biological Zones</a>
+  <ul class="collapse">
+  <li><a href="#temporal-aggregation-of-euphotic-depth-zeu" id="toc-temporal-aggregation-of-euphotic-depth-zeu" class="nav-link" data-scroll-target="#temporal-aggregation-of-euphotic-depth-zeu">3.1. Temporal Aggregation of Euphotic Depth (Zeu)</a></li>
+  <li><a href="#defining-the-euphotic-benthos" id="toc-defining-the-euphotic-benthos" class="nav-link" data-scroll-target="#defining-the-euphotic-benthos">3.2. Defining the Euphotic Benthos</a></li>
+  <li><a href="#habitat-overlap-and-deep-water-stratification" id="toc-habitat-overlap-and-deep-water-stratification" class="nav-link" data-scroll-target="#habitat-overlap-and-deep-water-stratification">3.3. Habitat Overlap and Deep Water Stratification</a></li>
+  <li><a href="#final-classification-and-attribute-table" id="toc-final-classification-and-attribute-table" class="nav-link" data-scroll-target="#final-classification-and-attribute-table">3.4. Final Classification and Attribute Table</a></li>
+  </ul></li>
+  <li><a href="#level-3---substrate-and-benthic-habitat-integration" id="toc-level-3---substrate-and-benthic-habitat-integration" class="nav-link" data-scroll-target="#level-3---substrate-and-benthic-habitat-integration">4. Level 3 - Substrate and Benthic Habitat Integration</a>
+  <ul class="collapse">
+  <li><a href="#substrate-classification-framework-modified-eunis-folk" id="toc-substrate-classification-framework-modified-eunis-folk" class="nav-link" data-scroll-target="#substrate-classification-framework-modified-eunis-folk">4.1. Substrate Classification Framework (Modified EUNIS Folk)</a></li>
+  <li><a href="#spatial-map-algebra-l2-x-substrate-intersection" id="toc-spatial-map-algebra-l2-x-substrate-intersection" class="nav-link" data-scroll-target="#spatial-map-algebra-l2-x-substrate-intersection">4.2. Spatial Map Algebra (L2 x Substrate Intersection)</a></li>
+  <li><a href="#mathematical-color-blending-and-attribute-dictionary" id="toc-mathematical-color-blending-and-attribute-dictionary" class="nav-link" data-scroll-target="#mathematical-color-blending-and-attribute-dictionary">4.3. Mathematical Color Blending and Attribute Dictionary</a></li>
+  <li><a href="#optimization-and-native-8-bit-geotiff-export" id="toc-optimization-and-native-8-bit-geotiff-export" class="nav-link" data-scroll-target="#optimization-and-native-8-bit-geotiff-export">4.4. Optimization and Native 8-bit GeoTIFF Export</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">REVIMAR-MAP: Benthic Marine Habitats Mapping</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Tiago Gandra </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">October 8, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="project-overview" class="level2">
+<h2 class="anchored" data-anchor-id="project-overview">1. Project Overview</h2>
+<p>The <strong>REVIMAR-MAP</strong> project aims to provide a cartographic and methodological baseline for the predictive classification of benthic marine habitats on the Brazilian continental margin. This open-science workflow generates wall-to-wall spatial models to support Marine Spatial Planning (MSP) and environmental assessments, aligning with the guidelines of the Ministry of Environment and Climate Change (MMA) and actions funded by FUNBIO.</p>
+<section id="scripts-and-data" class="level3">
+<h3 class="anchored" data-anchor-id="scripts-and-data">1.1. Scripts and Data</h3>
+<p>To ensure full transparency and reproducibility, this project separates the source code from the heavy geospatial outputs: 1. <strong>L1: Geomorphological Provinces</strong> (e.g., Shelf, Slope, Basin, Seamounts) 2. <strong>L2: Biological Zones</strong> (e.g., Photic, Mesophotic, Bathyal, Abyssal) 3. <strong>L3: Substrate</strong> (e.g., Mud, Sand, Gravel, Reefs)</p>
+<ul>
+<li><strong>Source Code:</strong> The complete R scripts and processing pipelines are publicly available on GitHub at <a href="https://github.com/gandrat/revimar">https://github.com/gandrat/revimar</a>.</li>
+<li><strong>Geospatial Data:</strong> Due to storage limitations for version control, the final models and their associated metadata are hosted and versioned on Zenodo. The datasets can be accessed via the following record: <a href="https://zenodo.org/records/22834505">https://zenodo.org/records/22834505</a>.</li>
+</ul>
+</section>
+</section>
+<section id="level-1---oceanic-provinces" class="level2">
+<h2 class="anchored" data-anchor-id="level-1---oceanic-provinces">2. Level 1 - Oceanic Provinces</h2>
+<p>The methodology adopts a multiscalar top-down approach. The first level of the classification hierarchy (Level 1) partitions the marine environment into broad geomorphological provinces based on bathymetry, slope, and major structural features.</p>
+<section id="data-preparation-and-bathymetric-smoothing" class="level3">
+<h3 class="anchored" data-anchor-id="data-preparation-and-bathymetric-smoothing">2.1. Data Preparation and Bathymetric Smoothing</h3>
+<p>All spatial data is standardized to the Albers Equal Area Conic projection (Brazil). The raw bathymetric data (e.g., GEBCO) is smoothed using a 7x7 focal mean filter to remove high-frequency noise and local artifacts before deriving morphometric variables.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define Albers projection for Brazil</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>crs_albers_brasil <span class="ot">&lt;-</span> <span class="st">"+proj=aea +lat_0=-12 +lon_0=-54 +lat_1=-2 +lat_2=-22 +x_0=5000000 +y_0=10000000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Load and project bathymetry</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>bat_gebco <span class="ot">&lt;-</span> <span class="fu">rast</span>(<span class="st">'data/raw/gebco/gebco_raw.tif'</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>bat <span class="ot">&lt;-</span> <span class="fu">project</span>(bat_gebco, crs_albers_brasil)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Clamp values to isolate marine areas (depths &lt;= 0)</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>bat <span class="ot">&lt;-</span> <span class="fu">clamp</span>(bat, <span class="at">upper =</span> <span class="dv">0</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Apply a 7x7 focal mean filter to smooth the terrain</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>bat <span class="ot">&lt;-</span> <span class="fu">focal</span>(bat, <span class="at">w =</span> <span class="dv">7</span>, <span class="at">fun =</span> <span class="st">"mean"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="slope-calculation" class="level3">
+<h3 class="anchored" data-anchor-id="slope-calculation">2.2. Slope Calculation</h3>
+<p>Slope is essential to distinguish flat plains (basins and shelves) from steep structural zones (slopes). A focal maximum filter is also applied to emphasize the steepest gradients.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate slope in degrees</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>slope_deg <span class="ot">&lt;-</span> <span class="fu">terrain</span>(bat, <span class="at">v =</span> <span class="st">"slope"</span>, <span class="at">unit =</span> <span class="st">"degrees"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Apply focal max to highlight structural breaks</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>slope_degf <span class="ot">&lt;-</span> <span class="fu">focal</span>(slope_deg, <span class="at">w =</span> <span class="dv">7</span>, <span class="at">fun =</span> <span class="st">'max'</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="sequential-map-algebra-province-classification" class="level3">
+<h3 class="anchored" data-anchor-id="sequential-map-algebra-province-classification">2.3. Sequential Map Algebra (Province Classification)</h3>
+<p>We apply strict depth and slope thresholds using sequential map algebra to delineate the oceanic provinces.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create an empty raster template based on bathymetry</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>benthic_zones <span class="ot">&lt;-</span> <span class="fu">rast</span>(bat)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">values</span>(benthic_zones) <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Class 4: Oceanic Basin (Abyssal Plains)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Everything deeper than 5000m, regardless of minor slope variations</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>benthic_zones[<span class="fu">is.na</span>(benthic_zones) <span class="sc">&amp;</span> bat <span class="sc">&lt;=</span> <span class="sc">-</span><span class="dv">5000</span>] <span class="ot">&lt;-</span> <span class="dv">4</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Class 1: Continental Shelf</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Shallower than the shelf break (-250m) with gentle slopes, or strictly shallower than -90m</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>benthic_zones[bat <span class="sc">&gt;=</span> <span class="sc">-</span><span class="dv">250</span> <span class="sc">&amp;</span> slope_deg <span class="sc">&lt;</span> <span class="fl">0.5</span>] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>benthic_zones[bat <span class="sc">&gt;=</span> <span class="sc">-</span><span class="dv">90</span>] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Class 2: Continental Slope</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Intermediate depths with a steep gradient</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>benthic_zones[<span class="fu">is.na</span>(benthic_zones) <span class="sc">&amp;</span> bat <span class="sc">&gt;=</span> <span class="sc">-</span><span class="dv">2500</span>] <span class="ot">&lt;-</span> <span class="dv">2</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>benthic_zones[<span class="fu">is.na</span>(benthic_zones) <span class="sc">&amp;</span> slope_deg <span class="sc">&gt;=</span> <span class="fl">0.5</span> <span class="sc">&amp;</span> bat <span class="sc">&gt;=</span> <span class="sc">-</span><span class="dv">3500</span>] <span class="ot">&lt;-</span> <span class="dv">2</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Class 3: Continental Rise</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="co"># Remaining unclassified intermediate to deep waters with a gentle gradient</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>benthic_zones[<span class="fu">is.na</span>(benthic_zones) <span class="sc">&amp;</span> slope_deg <span class="sc">&gt;=</span> <span class="fl">0.1</span>] <span class="ot">&lt;-</span> <span class="dv">3</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>benthic_zones[<span class="fu">is.na</span>(benthic_zones) <span class="sc">&amp;</span> bat <span class="sc">&lt;=</span> <span class="sc">-</span><span class="dv">3500</span>] <span class="ot">&lt;-</span> <span class="dv">4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="seamounts-integration" class="level3">
+<h3 class="anchored" data-anchor-id="seamounts-integration">2.4. Seamounts Integration</h3>
+<p>Isolated topographic peaks (seamounts) mapped independently in QGIS are integrated into the classification as a distinct Level 1 feature.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load seamounts vector and rasterize</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>seamounts_vec <span class="ot">&lt;-</span> <span class="fu">read_sf</span>(<span class="st">'data/processed/shapes/gis_revimar.gpkg'</span>, <span class="at">layer =</span> <span class="st">'seamounts'</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>seamounts_vec <span class="ot">&lt;-</span> <span class="fu">st_transform</span>(seamounts_vec, crs_albers_brasil)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>seamounts_rast <span class="ot">&lt;-</span> <span class="fu">rasterize</span>(seamounts_vec, benthic_zones, <span class="at">field =</span> <span class="dv">5</span>, <span class="at">background =</span> <span class="cn">NA</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Overlay seamounts onto the benthic zones</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>benthic_zones <span class="ot">&lt;-</span> <span class="fu">cover</span>(seamounts_rast, benthic_zones)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="noise-reduction-and-polishing" class="level3">
+<h3 class="anchored" data-anchor-id="noise-reduction-and-polishing">2.5. Noise Reduction and Polishing</h3>
+<p>To create a cartographically sound product, we apply noise reduction algorithms. A focal modal filter smooths boundaries, and a sieve algorithm removes isolated pixels (salt-and-pepper effect). Seamounts are reapplied at the end to ensure small, valid features are not deleted by the sieve process.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Apply focal modal filter for boundary smoothing</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>focal_window <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span>, <span class="at">nrow =</span> <span class="dv">21</span>, <span class="at">ncol =</span> <span class="dv">21</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>benthic_zones_m <span class="ot">&lt;-</span> <span class="fu">focal</span>(benthic_zones, <span class="at">w =</span> focal_window, <span class="at">fun =</span> <span class="st">'modal'</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Sieve: Remove small isolated polygon fragments (&lt; 50000 pixels)</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>pixels_tresholds <span class="ot">&lt;-</span> <span class="dv">50000</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>benthic_zones_c <span class="ot">&lt;-</span> terra<span class="sc">::</span><span class="fu">sieve</span>(benthic_zones_m, <span class="at">threshold =</span> pixels_tresholds, <span class="at">directions =</span> <span class="dv">8</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Restore seamounts to prevent accidental deletion by the sieve</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>benthic_zones_final <span class="ot">&lt;-</span> <span class="fu">cover</span>(seamounts_rast, benthic_zones_c)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="level-2---biological-zones" class="level2">
+<h2 class="anchored" data-anchor-id="level-2---biological-zones">3. Level 2 - Biological Zones</h2>
+<p>The second hierarchical level of the REVIMAR-MAP project integrates biological proxies into the geomorphological base. Using climatological data from the Copernicus Marine Service (CMEMS), we model the benthic light availability (Euphotic vs.&nbsp;Aphotic zones) and stratify deep-water features into Bathyal and Abyssal zones.</p>
+<section id="temporal-aggregation-of-euphotic-depth-zeu" class="level3">
+<h3 class="anchored" data-anchor-id="temporal-aggregation-of-euphotic-depth-zeu">3.1. Temporal Aggregation of Euphotic Depth (Zeu)</h3>
+<p>We use the CMEMS Euphotic Depth (<code>Zeu</code>) NetCDF product. To establish a robust climatological baseline, we calculate the cell-wise median across the time series and align it spatially with the Level 1 Geomorphological Provinces.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the L1 Provinces and Bathymetry</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>l1 <span class="ot">&lt;-</span> <span class="fu">rast</span>(<span class="st">'outputs/l1_benthic_provinces.tif'</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>bat <span class="ot">&lt;-</span> <span class="fu">rast</span>(<span class="st">'data/processed/bathymetry_gebco.tif'</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the Copernicus CMEMS Euphotic Depth (Zeu) NetCDF file</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>zeu <span class="ot">&lt;-</span> <span class="fu">rast</span>(<span class="st">'data/raw/cmems_zeu/cmems_mod_glo_bgc_my_0.083deg-lmtl_P1D-i_1773341382551.nc'</span>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate the climatological median and match spatial extents</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>zeu_med <span class="ot">&lt;-</span> <span class="fu">median</span>(zeu, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>zeu_med <span class="ot">&lt;-</span> <span class="fu">project</span>(zeu_med, l1)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>zeu_med <span class="ot">&lt;-</span> <span class="fu">mask</span>(zeu_med, bat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="defining-the-euphotic-benthos" class="level3">
+<h3 class="anchored" data-anchor-id="defining-the-euphotic-benthos">3.2. Defining the Euphotic Benthos</h3>
+<p>Sunlight reaches the seafloor where the euphotic depth (Zeu) is greater than or equal to the water column depth (bathymetry). We create a boolean mask to map these productive shallow-water habitats.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create a boolean mask: TRUE where light reaches the bottom</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>zeu_bat <span class="ot">&lt;-</span> zeu_med <span class="sc">&gt;=</span> (bat <span class="sc">*</span> <span class="sc">-</span><span class="dv">1</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert TRUE/FALSE to numeric 1 (Euphotic) and 0 (Aphotic)</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>zeu_bat_num <span class="ot">&lt;-</span> <span class="fu">ifel</span>(zeu_bat, <span class="dv">1</span>, <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="habitat-overlap-and-deep-water-stratification" class="level3">
+<h3 class="anchored" data-anchor-id="habitat-overlap-and-deep-water-stratification">3.3. Habitat Overlap and Deep Water Stratification</h3>
+<p>The physical provinces (Shelf, Slope, Rise, Basin, Seamounts) are intersected with the photic data. Furthermore, deep-water environments are strictly stratified into Bathyal (&gt; -4000m) and Abyssal (&lt;= -4000m) zones, following global marine ecology standards.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine rasters into unique two-digit IDs: L1 (1-5) * 10 + Photic (0-1)</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>geom_photic <span class="ot">&lt;-</span> (l1 <span class="sc">*</span> <span class="dv">10</span>) <span class="sc">+</span> zeu_bat_num</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Clean-up: Deep environments (Slope, Rise, Basin) are inherently aphotic</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Stratification Threshold: 4000m depth boundary for Bathyal vs Abyssal</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>geom_photic <span class="ot">&lt;-</span> <span class="fu">ifel</span>(geom_photic <span class="sc">==</span> <span class="dv">20</span> <span class="sc">&amp;</span> bat <span class="sc">&lt;=</span> <span class="sc">-</span><span class="dv">4000</span>, <span class="dv">22</span>, geom_photic) <span class="co"># Slope</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>geom_photic <span class="ot">&lt;-</span> <span class="fu">ifel</span>(geom_photic <span class="sc">==</span> <span class="dv">30</span> <span class="sc">&amp;</span> bat <span class="sc">&lt;=</span> <span class="sc">-</span><span class="dv">4000</span>, <span class="dv">32</span>, geom_photic) <span class="co"># Rise</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>geom_photic <span class="ot">&lt;-</span> <span class="fu">ifel</span>(geom_photic <span class="sc">==</span> <span class="dv">40</span> <span class="sc">&amp;</span> bat <span class="sc">&lt;=</span> <span class="sc">-</span><span class="dv">4000</span>, <span class="dv">42</span>, geom_photic) <span class="co"># Basin</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Isolate deep seamounts (Depth &lt; -200m)</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>geom_photic <span class="ot">&lt;-</span> <span class="fu">ifel</span>(geom_photic <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">51</span>) <span class="sc">&amp;</span> bat <span class="sc">&lt;</span> <span class="sc">-</span><span class="dv">200</span>, <span class="dv">52</span>, geom_photic)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="final-classification-and-attribute-table" class="level3">
+<h3 class="anchored" data-anchor-id="final-classification-and-attribute-table">3.4. Final Classification and Attribute Table</h3>
+<p>The raw IDs are reclassified into a sequential continuous index (1 to 9). We then embed a customized Raster Attribute Table (RAT) and color palette directly into the .tif metadata to ensure standardized visualization in QGIS or downstream applications.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Sequential Reclassification Matrix</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>alpha_matrix <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="dv">11</span>, <span class="dv">1</span>,  <span class="co"># A1. Euphotic Shelf</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="dv">10</span>, <span class="dv">2</span>,  <span class="co"># A2. Mesophotic Shelf</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="dv">20</span>, <span class="dv">3</span>,  <span class="co"># B3. Bathyal Slope</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="dv">22</span>, <span class="dv">3</span>,  <span class="co"># Merged B3</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="dv">30</span>, <span class="dv">4</span>,  <span class="co"># C3. Bathyal Continental Rise</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="dv">32</span>, <span class="dv">5</span>,  <span class="co"># C4. Abyssal Continental Rise</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="dv">40</span>, <span class="dv">6</span>,  <span class="co"># D4. Abyssal Oceanic Basin</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="dv">42</span>, <span class="dv">6</span>,  <span class="co"># Merged D4</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  <span class="dv">51</span>, <span class="dv">7</span>,  <span class="co"># E1. Euphotic Seamount</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="dv">50</span>, <span class="dv">8</span>,  <span class="co"># E2. Mesophotic Seamount</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="dv">52</span>, <span class="dv">9</span>   <span class="co"># E3. Bathyal Seamount</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>), <span class="at">ncol =</span> <span class="dv">2</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>geom_photic_id <span class="ot">&lt;-</span> <span class="fu">classify</span>(geom_photic, alpha_matrix)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>geom_photic_id <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(geom_photic_id)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Export the L2 classified model</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="fu">writeRaster</span>(geom_photic_id, </span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>            <span class="st">'outputs/l2_biological_zones.tif'</span>, </span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>            <span class="at">datatype =</span> <span class="st">"INT1U"</span>,</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>            <span class="at">overwrite =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="level-3---substrate-and-benthic-habitat-integration" class="level2">
+<h2 class="anchored" data-anchor-id="level-3---substrate-and-benthic-habitat-integration">4. Level 3 - Substrate and Benthic Habitat Integration</h2>
+<p>The third hierarchical level combines structural geomorphology, benthic light penetration (Level 2), and seafloor substrate composition to yield the continuous benthic habitat map. Substrate characteristics are derived from an adapted EUNIS sediment classification model (Long, 2006) merged with biogenic reef formations. To avoid propagating uncertainty from sparse open-ocean sampling, substrate modeling is constrained exclusively to photic shelf domains and shallow seamount peaks.</p>
+<section id="substrate-classification-framework-modified-eunis-folk" class="level3">
+<h3 class="anchored" data-anchor-id="substrate-classification-framework-modified-eunis-folk">4.1. Substrate Classification Framework (Modified EUNIS Folk)</h3>
+<p>Sediment textures are classified from normalized gravel, sand, and mud fractions into four primary textural classes, supplemented by an independent biogenic substrate class:</p>
+<ol type="1">
+<li><strong>Coarse sediment:</strong> Defined where gravel is dominant or forms significant gravelly sand mixtures: <span class="math display">\[\text{Gravel} \ge 80\% \quad \lor \quad \left(\text{Gravel} \ge 5\% \quad \land \quad \frac{\text{Sand}}{\text{Sand} + \text{Mud}} \ge 90\%\right)\]</span></li>
+<li><strong>Mixed sediment:</strong> Heterogeneous mixtures with intermediate gravel content: <span class="math display">\[5\% \le \text{Gravel} &lt; 80\% \quad \land \quad \frac{\text{Sand}}{\text{Sand} + \text{Mud}} &lt; 90\%\]</span></li>
+<li><strong>Sand:</strong> Sand-dominated benthos with negligible gravel: <span class="math display">\[\text{Gravel} &lt; 5\% \quad \land \quad \frac{\text{Sand}}{\text{Sand} + \text{Mud}} \ge 90\%\]</span></li>
+<li><strong>Mud to muddy sand:</strong> Silt- and clay-dominated benthos: <span class="math display">\[\text{Gravel} &lt; 5\% \quad \land \quad \frac{\text{Sand}}{\text{Sand} + \text{Mud}} &lt; 90\%\]</span></li>
+<li><strong>Biogenic substrate:</strong> High-priority structural formations (e.g., rhodolith beds, biogenic banks) rasterized directly from surveyed vector geometries.</li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(terra)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(scales)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Load Level 2 biological zones and the EUNIS 5-class substrate raster</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>geom_photic <span class="ot">&lt;-</span> <span class="fu">rast</span>(<span class="st">'outputs/l2_biological_zones.tif'</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>sediments   <span class="ot">&lt;-</span> <span class="fu">rast</span>(<span class="st">'data/processed/sediment_eunis_classification.tif'</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Align sediment raster to reference photic grid using nearest neighbor</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Nearest neighbor preserves discrete integer class IDs without numerical smoothing</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>sediments_aligned <span class="ot">&lt;-</span> <span class="fu">project</span>(sediments, geom_photic, <span class="at">method =</span> <span class="st">'near'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="spatial-map-algebra-l2-x-substrate-intersection" class="level3">
+<h3 class="anchored" data-anchor-id="spatial-map-algebra-l2-x-substrate-intersection">4.2. Spatial Map Algebra (L2 x Substrate Intersection)</h3>
+<p>The operational intersection assigns detailed sedimentary subdivisions (IDs 1 to 5) to the shallow and photic structural zones, while deep-sea domains retain their macro-geomorphological identities:</p>
+<ul>
+<li><strong>Subdivided zones:</strong> Euphotic Shelf (<code>1</code>), Mesophotic Shelf (<code>2</code>), Euphotic Seamount (<code>7</code>), Mesophotic Seamount (<code>8</code>).</li>
+<li><strong>Deep macro-zones:</strong> Bathyal Slope (<code>3</code>), Bathyal Rise (<code>4</code>), Abyssal Rise (<code>5</code>), Abyssal Basin (<code>6</code>), Bathyal Seamount (<code>9</code>).</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Execute conditional map algebra</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Multiply zone IDs by 100 to generate distinct 3-digit identifiers (e.g., 101, 102... 805)</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>habitats_raw <span class="ot">&lt;-</span> <span class="fu">ifel</span>(</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  geom_photic <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">7</span>, <span class="dv">8</span>),</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  (geom_photic <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">+</span> sediments_aligned,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  geom_photic <span class="sc">*</span> <span class="dv">100</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="mathematical-color-blending-and-attribute-dictionary" class="level3">
+<h3 class="anchored" data-anchor-id="mathematical-color-blending-and-attribute-dictionary">4.3. Mathematical Color Blending and Attribute Dictionary</h3>
+<p>To ensure that composite classes preserve visual hierarchy and cartographic consistency, colors are synthesized by blending the hexadecimal hue of the parent geomorphological zone (<span class="math inline">\(C_{\text{geo}}\)</span>) with the sediment texture color (<span class="math inline">\(C_{\text{sed}}\)</span>) via linear RGB interpolation:</p>
+<p><span class="math display">\[C_{\text{blended}} = \text{round}\left(C_{\text{geo}} \times (1 - w) + C_{\text{sed}} \times w\right)\]</span></p>
+<p>where a mixing weight of <span class="math inline">\(w = 0.60\)</span> gives slight dominance to the sedimentary texture while retaining the distinctive tonal identity of the bathymetric province.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define structural zones accepting substrate data</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>base_zones <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Zone_ID   =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">7</span>, <span class="dv">8</span>),</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Prefix    =</span> <span class="fu">c</span>(<span class="st">"A1"</span>, <span class="st">"A2"</span>, <span class="st">"E1"</span>, <span class="st">"E2"</span>),</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Zone_Name =</span> <span class="fu">c</span>(<span class="st">"Euphotic Shelf"</span>, <span class="st">"Mesophotic Shelf"</span>, <span class="st">"Euphotic Seamount"</span>, <span class="st">"Mesophotic Seamount"</span>),</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Geo_Hex   =</span> <span class="fu">c</span>(<span class="st">"#00FFFF"</span>, <span class="st">"#00688B"</span>, <span class="st">"#FF4500"</span>, <span class="st">"#8B0000"</span>),</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Define EUNIS substrate classes and color palette</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>folk_classes <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">Sed_ID   =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>,</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">Letter   =</span> letters[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>],</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">Sed_Name =</span> <span class="fu">c</span>(<span class="st">"Coarse"</span>, <span class="st">"Mixed"</span>, <span class="st">"Sand"</span>, <span class="st">"Mud"</span>, <span class="st">"Biogenic"</span>),</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">Sed_Hex  =</span> <span class="fu">c</span>(<span class="st">"#B95246"</span>, <span class="st">"#C68F8A"</span>, <span class="st">"#F6D173"</span>, <span class="st">"#7F9953"</span>, <span class="st">"#FF69B4"</span>),</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Linear RGB color blending function</span></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>mix_colors <span class="ot">&lt;-</span> <span class="cf">function</span>(c1, c2, <span class="at">weight =</span> <span class="fl">0.6</span>) {</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>  rgb1 <span class="ot">&lt;-</span> <span class="fu">col2rgb</span>(c1)</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>  rgb2 <span class="ot">&lt;-</span> <span class="fu">col2rgb</span>(c2)</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>  blended <span class="ot">&lt;-</span> <span class="fu">round</span>(rgb1 <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> weight) <span class="sc">+</span> rgb2 <span class="sc">*</span> weight)</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rgb</span>(blended[<span class="dv">1</span>], blended[<span class="dv">2</span>], blended[<span class="dv">3</span>], <span class="at">maxColorValue =</span> <span class="dv">255</span>)</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate theoretical attribute combinations for shallow environments</span></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>shallow_table <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">Zone_ID =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">7</span>, <span class="dv">8</span>), <span class="at">Sed_ID =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(base_zones, <span class="at">by =</span> <span class="st">"Zone_ID"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(folk_classes, <span class="at">by =</span> <span class="st">"Sed_ID"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowwise</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">Raw_ID       =</span> (Zone_ID <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">+</span> Sed_ID,</span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">Habitat_Name =</span> <span class="fu">paste0</span>(Prefix, Letter, <span class="st">". "</span>, Sed_Name, <span class="st">" "</span>, Zone_Name),</span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>    <span class="at">color        =</span> <span class="fu">mix_colors</span>(Geo_Hex, Sed_Hex, <span class="at">weight =</span> <span class="fl">0.6</span>)</span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Raw_ID, Habitat_Name, color)</span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Define standalone deep-water domains without substrate subdivision</span></span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a>deep_table <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a>  <span class="at">Raw_ID       =</span> <span class="fu">c</span>(<span class="dv">300</span>, <span class="dv">400</span>, <span class="dv">500</span>, <span class="dv">600</span>, <span class="dv">900</span>),</span>
+<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>  <span class="at">Habitat_Name =</span> <span class="fu">c</span>(</span>
+<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a>    <span class="st">"B3. Bathyal Slope"</span>,</span>
+<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>    <span class="st">"C3. Bathyal Continental Rise"</span>,</span>
+<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a>    <span class="st">"C4. Abyssal Continental Rise"</span>,</span>
+<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a>    <span class="st">"D4. Abyssal Oceanic Basin"</span>,</span>
+<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a>    <span class="st">"E3. Bathyal Seamount"</span></span>
+<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a>  <span class="at">color        =</span> <span class="fu">c</span>(<span class="st">"#FFA500"</span>, <span class="st">"#FFD700"</span>, <span class="st">"#B8860B"</span>, <span class="st">"#000050"</span>, <span class="st">"#8C3100"</span>),</span>
+<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb12-52"><a href="#cb12-52" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-53"><a href="#cb12-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-54"><a href="#cb12-54" aria-hidden="true" tabindex="-1"></a><span class="co"># Merge into a single master reference dictionary</span></span>
+<span id="cb12-55"><a href="#cb12-55" aria-hidden="true" tabindex="-1"></a>master_table <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(shallow_table, deep_table) <span class="sc">%&gt;%</span></span>
+<span id="cb12-56"><a href="#cb12-56" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Raw_ID)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="optimization-and-native-8-bit-geotiff-export" class="level3">
+<h3 class="anchored" data-anchor-id="optimization-and-native-8-bit-geotiff-export">4.4. Optimization and Native 8-bit GeoTIFF Export</h3>
+<p>The raw map algebra values produce sparse, multi-digit codes (<span class="math inline">\(101\)</span> to <span class="math inline">\(900\)</span>) that exceed default byte ranges. To maximize software compatibility, reduce disk footprints, and embed visualization styles directly into the raster:</p>
+<ol type="1">
+<li>Active raster cell values are extracted using frequency statistics.</li>
+<li>The dictionary is subsetted to observed classes and indexed sequentially from <span class="math inline">\(1\)</span> to <span class="math inline">\(N\)</span>.</li>
+<li>The raster is reclassified to contiguous 8-bit unsigned integers (<code>INT1U</code>).</li>
+<li>Both the <strong>Raster Attribute Table (RAT)</strong> and the <strong>Color Look-Up Table (CLUT)</strong> are embedded directly into the GeoTIFF container.</li>
+</ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Identify active cell values present in the spatial domain</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>present_ids <span class="ot">&lt;-</span> <span class="fu">freq</span>(habitats_raw)<span class="sc">$</span>value</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Filter dictionary and assign sequential 8-bit integer IDs (1 to N)</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>final_rat <span class="ot">&lt;-</span> master_table <span class="sc">%&gt;%</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Raw_ID <span class="sc">%in%</span> present_ids) <span class="sc">%&gt;%</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ID_8bit =</span> <span class="fu">row_number</span>())</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Reclassify raw raster to compact 8-bit sequence</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>reclass_matrix <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(final_rat[, <span class="fu">c</span>(<span class="st">"Raw_ID"</span>, <span class="st">"ID_8bit"</span>)])</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>habitats_8bit  <span class="ot">&lt;-</span> <span class="fu">classify</span>(habitats_raw, reclass_matrix, <span class="at">others =</span> <span class="cn">NA</span>)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert SpatRaster to categorical factor</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>habitats_8bit <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(habitats_8bit)</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Embed Raster Attribute Table (RAT)</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="fu">levels</span>(habitats_8bit) <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">ID      =</span> final_rat<span class="sc">$</span>ID_8bit,</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">Habitat =</span> final_rat<span class="sc">$</span>Habitat_Name</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Embed Color Look-Up Table (CLUT)</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a><span class="fu">coltab</span>(habitats_8bit) <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">value =</span> final_rat<span class="sc">$</span>ID_8bit,</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">color =</span> final_rat<span class="sc">$</span>color</span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a><span class="co"># Export optimized 8-bit unsigned GeoTIFF</span></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a><span class="fu">writeRaster</span>(</span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>  habitats_8bit,</span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">filename  =</span> <span class="st">"outputs/l3_benthic_habitats_v1.tif"</span>,</span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>  <span class="at">datatype  =</span> <span class="st">"INT1U"</span>,</span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>  <span class="at">overwrite =</span> <span class="cn">TRUE</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a><span class="co"># Export accompanying CSV legend</span></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(final_rat, <span class="st">"outputs/l3_benthic_habitats_legend.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
