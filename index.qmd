@@ -5,18 +5,7 @@ date: today
 format:
   html:
     toc: true
-    theme: flatly
     lightbox: true
-    include-before-body:
-      text: |
-        <header style="background-color: #ffffff; border-bottom: 3px solid #2c3e50; padding: 12px 20px; width: 100%;">
-          <img src="assets/logos/barra-parceiros-gef-mar-horizontal-colorida_cirm.png"
-               alt="REVIMAR-MAP Partner Logos"
-               style="max-width: 1100px; width: 100%; height: auto; display: block; margin: 0 auto;">
-        </header>
-resources:
-  - "docs/assets/pdf/*"
-  - "docs/assets/logos/*"
 ---
 
 ```{r setup, include=FALSE}
@@ -37,7 +26,7 @@ To ensure full transparency and reproducibility, this project separates the sour
 
 -   **Source Code:** The complete R scripts and processing pipelines are publicly available on GitHub at [github.com/gandrat/revimar](https://github.com/gandrat/revimar).
 -   **Geospatial Data:** Due to storage limitations for version control, the final models and their associated metadata are hosted and versioned on Zenodo: [zenodo.org/records/22834505](https://zenodo.org/records/22834505).
--   **Printable Maps with Legend (PDF):** High-resolution cartographic layouts are stored in `assets/pdf/`:
+-   **Printable Maps with Legend (PDF):** High-resolution cartographic layouts:
     -   [Level 1 — Geomorphological Provinces (PDF)](assets/pdf/L1_benthic_provinces.pdf){target="_blank"}
     -   [Level 2 — Biological Zones (PDF)](assets/pdf/L2_biological_zones.pdf){target="_blank"}
     -   [Level 3 — Benthic Habitats & Substrate (PDF)](assets/pdf/L3_benthic_habitats.pdf){target="_blank"}
@@ -138,7 +127,7 @@ benthic_zones_final <- cover(seamounts_rast, benthic_zones_c)
 
 ### 2.6. Level 1 Output Map
 
-![Level 1 — Geomorphological Provinces of the Brazilian Continental Margin (click to enlarge).](docs/assets/maps/L1_pt.jpeg){fig-align="center"}
+![Level 1 — Geomorphological Provinces of the Brazilian Continental Margin (click to enlarge).](assets/maps/L1_pt.jpeg){fig-align="center"}
 
 [Download Level 1 Map (PDF)](assets/pdf/L1_benthic_provinces.pdf){target="_blank"}
 
@@ -230,7 +219,7 @@ writeRaster(
 
 ### 3.5. Level 2 Output Map
 
-![Level 2 — Biological Zones of the Brazilian Continental Margin (click to enlarge).](docs/assets/maps/L2_pt.jpeg){fig-align="center"}
+![Level 2 — Biological Zones of the Brazilian Continental Margin (click to enlarge).](assets/maps/L2_pt.jpeg){fig-align="center"}
 
 [Download Level 2 Map (PDF)](assets/pdf/L2_biological_zones.pdf){target="_blank"}
 
@@ -399,6 +388,6 @@ write.csv(final_rat, "outputs/l3_benthic_habitats_legend.csv", row.names = FALSE
 
 ### 4.5. Level 3 Output Map
 
-![Level 3 — Benthic Marine Habitats and Substrate of the Brazilian Continental Margin (click to enlarge).](docs/assets/maps/L3_pt.jpeg){fig-align="center"}
+![Level 3 — Benthic Marine Habitats and Substrate of the Brazilian Continental Margin (click to enlarge).](assets/maps/L3_pt.jpeg){fig-align="center"}
 
 [Download Level 3 Map (PDF)](assets/pdf/L3_benthic_habitats.pdf){target="_blank"}

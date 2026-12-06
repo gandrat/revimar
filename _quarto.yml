@@ -1,22 +1,33 @@
 project:
   type: website
   output-dir: docs
+  resources:
+    - "assets/**"
 
 website:
-  title: "docs"
+  title: "REVIMAR-MAP"
   navbar:
+    background: primary
     left:
       - href: index.qmd
-        text: Home
-      - about.qmd
+        text: Methodology
+      - href: map.qmd
+        text: Interactive Map
 
 format:
   html:
-    theme:
-      - cosmo
-      - brand
-    css: styles.css
-    toc: true
-
-editor: visual
-
+    theme: flatly
+    include-in-header:
+      text: |
+        <style>
+          /* Prevents Quarto's fixed navbar from overlapping the top logo banner */
+          body.nav-fixed { padding-top: 0 !important; }
+          #quarto-header.fixed-top { position: relative !important; }
+        </style>
+    include-before-body:
+      text: |
+        <div id="partner-banner" style="background-color: #ffffff; border-bottom: 3px solid #2c3e50; padding: 10px 20px; width: 100%;">
+          <img src="assets/logos/barra-parceiros-gef-mar-horizontal-colorida_cirm.png"
+               alt="REVIMAR-MAP Partner Logos"
+               style="max-width: 1100px; width: 100%; height: auto; display: block; margin: 0 auto;">
+        </div>
