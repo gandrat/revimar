@@ -7,8 +7,8 @@ format:
 ---
 
 ```{=html}
-<link href="[https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css](https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css)" rel="stylesheet">
-<script src="[https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js](https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js)"></script>
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css" rel="stylesheet">
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js"></script>
 
 <style>
   #map-wrapper {
