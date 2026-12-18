@@ -24,12 +24,12 @@ To ensure full transparency and reproducibility, this project separates the sour
 2.  **L2:** Biological Zones (e.g., Photic, Mesophotic, Bathyal, Abyssal)
 3.  **L3:** Substrate (e.g., Mud, Sand, Gravel, Reefs)
 
--   **Source Code:** The complete R scripts and processing pipelines are publicly available on GitHub at [github.com/gandrat/revimar](https://github.com/gandrat/revimar).
--   **Geospatial Data:** Due to storage limitations for version control, the final models and their associated metadata are hosted and versioned on Zenodo: [zenodo.org/records/22834505](https://zenodo.org/records/22834505).
--   **Printable Maps with Legend (PDF):** High-resolution cartographic layouts:
-    -   [Level 1 — Geomorphological Provinces (PDF)](assets/pdf/L1_benthic_provinces.pdf){target="_blank"}
-    -   [Level 2 — Biological Zones (PDF)](assets/pdf/L2_biological_zones.pdf){target="_blank"}
-    -   [Level 3 — Benthic Habitats & Substrate (PDF)](assets/pdf/L3_benthic_habitats.pdf){target="_blank"}
+- **Source Code:** The complete R scripts and processing pipelines are publicly available on GitHub at [github.com/gandrat/revimar](https://github.com/gandrat/revimar).
+- **Geospatial Data:** Due to storage limitations for version control, the final models and their associated metadata are hosted and versioned on Zenodo: [zenodo.org/records/22834505](https://zenodo.org/records/22834505).
+- **Printable Maps with Legend (PDF):** High-resolution cartographic layouts:
+  - [Level 1 — Geomorphological Provinces (PDF)](assets/pdf/L1_benthic_provinces.pdf){target="_blank"}
+  - [Level 2 — Biological Zones (PDF)](assets/pdf/L2_biological_zones.pdf){target="_blank"}
+  - [Level 3 — Benthic Habitats & Substrate (PDF)](assets/pdf/L3_benthic_habitats.pdf){target="_blank"}
 
 ------------------------------------------------------------------------
 
@@ -257,8 +257,8 @@ sediments_aligned <- project(sediments, geom_photic, method = 'near')
 
 The operational intersection assigns detailed sedimentary subdivisions (IDs 1 to 5) to the shallow and photic structural zones, while deep-sea domains retain their macro-geomorphological identities:
 
--   **Subdivided zones:** Euphotic Shelf (1), Mesophotic Shelf (2), Euphotic Seamount (7), Mesophotic Seamount (8).
--   **Deep macro-zones:** Bathyal Slope (3), Bathyal Rise (4), Abyssal Rise (5), Abyssal Basin (6), Bathyal Seamount (9).
+- **Subdivided zones:** Euphotic Shelf (1), Mesophotic Shelf (2), Euphotic Seamount (7), Mesophotic Seamount (8).
+- **Deep macro-zones:** Bathyal Slope (3), Bathyal Rise (4), Abyssal Rise (5), Abyssal Basin (6), Bathyal Seamount (9).
 
 ```{r map_algebra_intersection, eval=FALSE}
 # Execute conditional map algebra

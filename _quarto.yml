@@ -10,7 +10,9 @@ website:
     background: primary
     left:
       - href: index.qmd
-        text: Methodology
+        text: Methodology (EN)
+      - href: index_pt.qmd
+        text: Metodologia (PT)
       - href: map.qmd
         text: Interactive Map
 
