@@ -13,9 +13,8 @@ package.check <- lapply(packages, FUN = function(x) {
 })
 
 # 1. Load the base rasters (Provinces and Bathymetry) ----
-crs_albers_brasil <- "+proj=aea +lat_0=-12 +lon_0=-54 +lat_1=-2 +lat_2=-22 +x_0=5000000 +y_0=10000000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
 
-l1 <- rast('outputs/l1_benthic_provinces.tif')
+l1 <- rast('outputs/raster/l1_benthic_provinces.tif')
 plot(l1, main = "L1 Benthic Provinces")
 
 bat <- rast('data/processed/bathymetry_gebco.tif')
@@ -42,7 +41,6 @@ zeu_med<-project(zeu_med,bat)
 zeu_med <- mask(zeu_med, bat)
 zeu_bat <- zeu_med >= (bat * -1)
 plot(zeu_bat, main = "Light Reaches Bottom (Euphotic)")
-writeRaster(zeu_bat, 'data/processed/zeu_boolean.tif', overwrite = TRUE)
 
 
 zeu_bat<-rast('data/processed/zeu_boolean.tif')
@@ -160,6 +158,9 @@ habitat_reference <- data.frame(
   color = color_table$color
 )
 
+write.csv(habitat_reference,'outputs/l2_color_table.csv')
+
+
 plot_data <- photic_summary %>%
   left_join(habitat_reference, by = "value") %>%
   select(value, count = count, color, habitat_en)
@@ -203,7 +204,7 @@ plot(geom_photic_id,
 dev.off()
 
 writeRaster(geom_photic_id, 
-            'outputs/l2_biological_zones.tif', 
+            'outputs/raster/l2_biological_zones.tif', 
             datatype = "INT1U",
             overwrite = TRUE)
 
@@ -243,7 +244,7 @@ l2_vec <- merge(
 # Reorder attribute columns cleanly
 l2_vec <- l2_vec[, c("id", "habitat_en", "habitat_pt", "color")]
 
-gpkg_out <- "outputs/revimar_benthic_habitats.gpkg"
+gpkg_out <- "outputs/vector/revimar_benthic_habitats.gpkg"
 
 # Export native GeoPackage (same CRS as the raster)
 writeVector(
@@ -306,11 +307,11 @@ build_qgis_qml <- function(rat_df,
 
 # Export English QML (auto-loaded by QGIS with the GPKG)
 qml_l2_en <- build_qgis_qml(l2_reference, attr_field = "id", label_field = "habitat_en")
-writeLines(enc2utf8(qml_l2_en), "outputs/l2_biological_zones.qml", useBytes = TRUE)
+writeLines(enc2utf8(qml_l2_en), "outputs/vector/l2_biological_zones.qml", useBytes = TRUE)
 
 # Export Portuguese QML (UTF-8 encoded to preserve accents)
 qml_l2_pt <- build_qgis_qml(l2_reference, attr_field = "id", label_field = "habitat_pt")
-writeLines(enc2utf8(qml_l2_pt), "outputs/l2_biological_zones_pt.qml", useBytes = TRUE)
+writeLines(enc2utf8(qml_l2_pt), "outputs/vector/l2_biological_zones_pt.qml", useBytes = TRUE)
 
 
 # 13. Web-Ready Vector Export (WGS 84 GeoJSON for SeaSketch / Mapbox) ----
@@ -325,14 +326,14 @@ if (requireNamespace("rmapshaper", quietly = TRUE)) {
   )
   sf::st_write(
     l2_web_sf,
-    "outputs/l2_biological_zones_web.geojson",
+    "outputs/web/webl2_biological_zones_web.geojson",
     delete_dsn = TRUE,
     quiet      = TRUE
   )
 } else {
   writeVector(
     l2_wgs84,
-    "outputs/l2_biological_zones_web.geojson",
+    "outputs/web/l2_biological_zones_web.geojson",
     filetype  = "GeoJSON",
     overwrite = TRUE
   )

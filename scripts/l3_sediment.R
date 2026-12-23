@@ -11,10 +11,9 @@ package.check <- lapply(packages, FUN = function(x) {
   }
 })
 
-crs_albers_brasil <- "+proj=aea +lat_0=-12 +lon_0=-54 +lat_1=-2 +lat_2=-22 +x_0=5000000 +y_0=10000000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
 
 # 1. Load Data and Align Spatial Grids ----
-geom_photic <- rast('outputs/l2_biological_zones.tif')
+geom_photic <- rast('outputs/raster/l2_biological_zones.tif')
 sediments   <- rast('data/processed/sediment_folk_classification_5classes.tif') 
 sediments   <- project(sediments, geom_photic, method = 'near')
 
@@ -98,6 +97,8 @@ final_rat <- master_table %>%
   filter(id %in% present_ids) %>%
   mutate(ID_8bit = row_number())
 
+write.csv(final_rat,'outputs/l3_color_table.csv')
+
 # 5. Direct 8-bit Reclassification and Metadata Attachment ----
 # Reclassification matrix: Column 1 = id, Column 2 = ID_8bit
 rcl_mat <- as.matrix(final_rat[, c("id", "ID_8bit")])
@@ -110,9 +111,10 @@ coltab(habitats_8bit) <- data.frame(value = final_rat$ID_8bit, color = final_rat
 plot(habitats_8bit)
 # 6. Data Export and Cartographic Output ----
 # Export native 8-bit GeoTIFF with embedded color palette
+
 writeRaster(
   habitats_8bit, 
-  'outputs/l3_benthic_habitats_substrate.tif', 
+  'outputs/raster/l3_benthic_habitats_substrate.tif', 
   datatype  = "INT1U", 
   overwrite = TRUE
 )
@@ -146,7 +148,7 @@ l3_vec <- merge(
 l3_vec <- l3_vec[, c("ID_8bit", "id", "habitat_en", "habitat_pt", "color")]
 
 # Export native GeoPackage
-gpkg_out <- "outputs/revimar_benthic_habitats.gpkg"
+gpkg_out <- "outputs/vector/revimar_benthic_habitats.gpkg"
 
 writeVector(l3_vec, 
             gpkg_out, 
@@ -206,17 +208,17 @@ build_qgis_qml <- function(rat_df,
 
 # Export English QML (auto-loaded by QGIS with the GPKG)
 qml_en <- build_qgis_qml(final_rat, label_field = "habitat_en")
-writeLines(enc2utf8(qml_en), "outputs/l3_benthic_habitats_substrate.qml", useBytes = TRUE)
+writeLines(enc2utf8(qml_en), "outputs/vector/l3_benthic_habitats_substrate.qml", useBytes = TRUE)
 
 # Export Portuguese QML (UTF-8 encoded to preserve accents)
 qml_pt <- build_qgis_qml(final_rat, label_field = "habitat_pt")
-writeLines(enc2utf8(qml_pt), "outputs/l3_benthic_habitats_substrate_pt.qml", useBytes = TRUE)
+writeLines(enc2utf8(qml_pt), "outputs/vector/l3_benthic_habitats_substrate_pt.qml", useBytes = TRUE)
 
 # 8. Web-Ready Vector Export (WGS 84 GeoJSON for SeaSketch / Mapbox) ----
 # Reproject to WGS 84 (EPSG:4326) required by GeoJSON and web mapping platforms
 habitats_wgs84 <- project(l3_vec, "EPSG:4326")
 
-geojson_out <- "outputs/l3_benthic_habitats_substrate_web.geojson"
+geojson_out <- "outputs/web/l3_benthic_habitats_substrate_web.geojson"
 if (file.exists(geojson_out)) unlink(geojson_out)
 
 # Topology-preserving simplification to reduce file size and pixel stair-stepping
@@ -241,3 +243,4 @@ if (requireNamespace("sf", quietly = TRUE) && requireNamespace("rmapshaper", qui
     overwrite = TRUE
   )
 }
+

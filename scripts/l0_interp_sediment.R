@@ -24,12 +24,14 @@ crs_albers_brasil <- "+proj=aea +lat_0=-12 +lon_0=-54 +lat_1=-2 +lat_2=-22 +x_0=
 # 3. Reading and Preprocessing Data ----
 
 ## 3.1 Points Data Setup ----
-pts <- read_sf('data/raw/bndo_sediment/bndo_eez.shp')
+pts <- read_sf('data/raw/bndo/bndo.gpkg', layer='bndo_2021')
+
 max(pts$data_hora)
 
 
+
 # Reprojecting to Albers Equal Area
-pts <- st_transform(pts, crs = crs_albers_brasil)
+pts <- st_transform(pts, crs = 10857)
 
 # Selecting, renaming, and mutating variables into a clean architecture
 pts <- pts %>% transmute(
@@ -52,7 +54,7 @@ pts <- pts %>% filter(tot == 100)
 
 
 ## Reading new sediment points (downloaded in sep 2026)
-pts2026<-read.delim('data/raw/bndo_2026/GEO-BRASIL-FAS',sep = ';')
+pts2026<-read.delim('data/raw/bndo/GEO-BRASIL-FAS',sep = ';')
 pts2026<-clean_names(pts2026)
 
 pts2026 <- pts2026 %>% transmute(
@@ -65,34 +67,29 @@ pts2026 <- pts2026 %>% transmute(
   mud = as.numeric(percentual_de_argila_read_me) + as.numeric(percentual_de_silte_read_me),
   carb = as.numeric(percentual_de_carbonato_read_me)
 )
-
+pts2026<-pts2026%>%mutate(tot=sand+gravel+mud)
 pts2026<-st_as_sf(pts2026,
                   coords=c('lon','lat'),
                   crs=4326,
-                  remove=F)
+                  remove=F,
+                  sf_column_name='geom')
 
-pts2026<-pts2026%>%mutate(tot=sand+gravel+mud)
+
 
 pts2026<-pts2026%>%filter(tot<=100)
 
-plot(pts2026)
-pts2026 <- st_transform(pts2026, crs = crs_albers_brasil)
+pts2026 <- st_transform(pts2026, crs = 10857)
 
-write_sf(pts2026,'data/raw/bndo_2026/bndo_2026.gpkg')
-
-pts
 pts_all<-rbind(pts,pts2026)
+
 
 #Removing duplicates
 pts_all_clean <- pts_all %>%
-  distinct(geometry, .keep_all = TRUE)%>%
+  distinct(geom, .keep_all = TRUE)%>%
   mutate(time=format(time,"%Y-%m-%d %H:%M:%S"))
 
-
-
-write_sf(pts_all_clean,'data/processed/shapes/gis_revimar.gpkg',layer='bndo')
-
 pts<-pts_all_clean
+
 ## 3.2 Splitting Data: Interpolation vs. Accuracy Assessment ----
 # Setting aside a 5% holdout dataset for validation
 n_acc <- round(nrow(pts) * 0.05)
@@ -108,32 +105,12 @@ pts$use[index] <- 'accuracy'
 pts_interp <- pts %>% filter(use == 'interp')
 pts_acc <- pts %>% filter(use == 'accuracy')
 
-# 4. Creating Spatial Masks ----
+write_sf(pts,'data/processed/vector/revimar_input.gpkg',layer='bndo_sediment')
 
-## 4.1 Exclusive Economic Zone (EEZ) Mask ----
-eez <- read_sf('data/raw/study_area.shp')
-eez <- st_transform(eez, crs_albers_brasil)
-
-# Creating a base raster grid with 1km (1000m) resolution
-mask <- rast(eez, res = 1000)
-mask <- rasterize(eez, mask, field = 'id')
-
-# Ensuring the mask strictly adheres to the Albers projection and resolution
-mask <- project(mask, crs_albers_brasil, res = 1000)
-plot(mask)
-# writeRaster(mask, 'input_data/eez_albers.tif', overwrite = TRUE)
-
-## 4.2 Bathymetric Model Mask ----
-bat <- rast('data/raw/dtm_leplac/batimetria_dhn.tif')
-crs(bat)
+# 4. Bathymetric Model Mask ----
+bat <- rast('data/processed/bathymetry_gebco.tif')
 res(bat)
 plot(bat)
-# Aligning bathymetry to the EEZ grid
-bat <- project(bat, mask,method='near')
-bat <- mask(bat, mask)
-res(bat)
-plot(bat, main = "Bathymetry")
-
 
 # Creating a Boolean mask to restrict modeling to depths shallower than 1000m
 # (e.g., continental shelf and upper slope)
@@ -142,7 +119,6 @@ plot(mask_bat, main = "Bathymetric Mask (>= -1000m)")
 
 # Converting 0s to NA to optimize processing in subsequent steps
 mask_bat <- subst(mask_bat, from = 0, to = NA)
-writeRaster(mask_bat, 'data/processed/batimetria_mask.tif', overwrite = TRUE)
 
 # 5. Interpolating Sediments ----
 # Using Natural Neighbors (Sibson's method) via SAGA GIS [Image of Natural Neighbor interpolation Voronoi area stealing]
@@ -184,62 +160,116 @@ gravel <- mask(gravel, mask_bat)
 plot(gravel, main = "Interpolated Gravel (%)")
 writeRaster(gravel, 'data/processed/nn_gravel.tif', overwrite = TRUE)
 
+
 # 6. Accuracy Assessment ----
-# Extracting predicted values at the locations of the holdout points
-acc_sand <- extract(sand, pts_acc)
-names(acc_sand) <- c('id', 'sand_interp')
+sand<-rast('data/processed/nn_sand.tif')
+mud<-rast('data/processed/nn_mud.tif')
+gravel<-rast('data/processed/nn_gravel.tif')
 
-acc_mud <- extract(mud, pts_acc)
-names(acc_mud) <- c('id', 'mud_interp')
-
+## 6.1. Extract Predicted Values at Holdout Points ----
+acc_sand   <- extract(sand, pts_acc)
+acc_mud    <- extract(mud, pts_acc)
 acc_gravel <- extract(gravel, pts_acc)
-names(acc_gravel) <- c('id', 'gravel_interp')
 
-# Joining interpolated values back to the accuracy sf object
-pts_acc <- pts_acc %>% mutate(
-  sand_interp = acc_sand$sand_interp,
-  mud_interp = acc_mud$mud_interp,
-  gravel_interp = acc_gravel$gravel_interp
-)
-
-# Visualizing Error Distributions (Residuals) [Image of histogram showing error distribution]
-ggplot(pts_acc, aes(x = sand - sand_interp)) + geom_histogram(bins = 30) + ggtitle("Sand Error Distribution")
-ggplot(pts_acc, aes(x = mud - mud_interp)) + geom_histogram(bins = 30) + ggtitle("Mud Error Distribution")
-ggplot(pts_acc, aes(x = gravel - gravel_interp)) + geom_histogram(bins = 30) + ggtitle("Gravel Error Distribution")
-
-# Calculating statistical error metrics
-accuracy <- pts_acc %>%
-  st_drop_geometry() %>%
-  filter(!is.na(sand_interp)) %>%
-  summarise(
-    # ME (Mean Error): Indicates bias (overestimation or underestimation)
-    sand_me = mean(sand - sand_interp),
-    # MAE (Mean Absolute Error): Average magnitude of the errors
-    sand_mae = mean(abs(sand - sand_interp)),
-    # RMSE (Root Mean Square Error): Penalizes larger errors
-    sand_rmse = sqrt(mean((sand - sand_interp)^2)),
-    
-    mud_me = mean(mud - mud_interp),
-    mud_mae = mean(abs(mud - mud_interp)),
-    mud_rmse = sqrt(mean((mud - mud_interp)^2)),
-    
-    gravel_me = mean(gravel - gravel_interp),
-    gravel_mae = mean(abs(gravel - gravel_interp)),
-    gravel_rmse = sqrt(mean((gravel - gravel_interp)^2))
+# Join interpolated values and compute residuals (Observed - Predicted)
+pts_acc <- pts_acc %>%
+  mutate(
+    sand_interp   = acc_sand[[2]],
+    mud_interp    = acc_mud[[2]],
+    gravel_interp = acc_gravel[[2]],
+    sand_error    = sand - sand_interp,
+    mud_error     = mud - mud_interp,
+    gravel_error  = gravel - gravel_interp
   )
 
-print(accuracy)
+# Drop geometry and keep only holdout points inside the interpolated domain
+acc_df <- pts_acc %>%
+  st_drop_geometry() %>%
+  filter(!is.na(sand_interp), !is.na(mud_interp), !is.na(gravel_interp))
 
-# 7. Final Outputs & Workspace Saving ----
+## 6.2. Calculate and Export Statistical Error Metrics ----
+# Tidy summary table (one row per sediment fraction) ready for reports
+accuracy_table <- data.frame(
+  fraction = c("Sand", "Mud", "Gravel"),
+  n        = nrow(acc_df),
+  me       = c(
+    mean(acc_df$sand_error),
+    mean(acc_df$mud_error),
+    mean(acc_df$gravel_error)
+  ),
+  mae      = c(
+    mean(abs(acc_df$sand_error)),
+    mean(abs(acc_df$mud_error)),
+    mean(abs(acc_df$gravel_error))
+  ),
+  rmse     = c(
+    sqrt(mean(acc_df$sand_error^2)),
+    sqrt(mean(acc_df$mud_error^2)),
+    sqrt(mean(acc_df$gravel_error^2))
+  ),
+  stringsAsFactors = FALSE
+) %>%
+  mutate(across(c(me, mae, rmse), ~ round(.x, 2)))
 
-# Stacking the three matrices
-sed <- c(sand, mud, gravel)
-names(sed) <- c('sand', 'mud', 'gravel')
+print(accuracy_table)
 
-# Checking the sum of the fractions (ideally close to 100)
-t <- sum(sed)
-hist(t, main = "Histogram of Total Sediment Sum")
-plot(t, main = "Spatial Distribution of Sediment Sum")
+write.csv(
+  accuracy_table,
+  file      = "data/processed/sediment_interpolation_accuracy.csv",
+  row.names = FALSE
+)
 
-# Exporting the multi-band raster
-writeRaster(sed, 'data/processed/sediment.tif', overwrite = TRUE)
+## 6.3. Plot and Export Error Distributions (Residuals) ----
+# Build individual histograms with a zero-error reference line
+plot_error_hist <- function(df, error_col, title_text, fill_color) {
+  ggplot(df, aes(x = .data[[error_col]])) +
+    geom_histogram(bins = 30, fill = fill_color, color = "white", alpha = 0.85) +
+    geom_vline(xintercept = 0, linetype = "dashed", color = "black", linewidth = 0.6) +
+    labs(
+      title = title_text,
+      x     = "Residual Error (Observed - Predicted, %)",
+      y     = "Frequency (Number of Samples)"
+    ) +
+    theme_minimal(base_size = 11)
+}
+
+p_sand   <- plot_error_hist(acc_df, "sand_error",   "Sand Error Distribution",   "#F6D173")
+p_mud    <- plot_error_hist(acc_df, "mud_error",    "Mud Error Distribution",    "#7F9953")
+p_gravel <- plot_error_hist(acc_df, "gravel_error", "Gravel Error Distribution", "#B95246")
+
+
+# Save combined 3-panel figure (ideal for the technical report, no extra packages needed)
+errors_long <- rbind(
+  data.frame(fraction = "Sand",   error = acc_df$sand_error),
+  data.frame(fraction = "Mud",    error = acc_df$mud_error),
+  data.frame(fraction = "Gravel", error = acc_df$gravel_error)
+)
+errors_long$fraction <- factor(errors_long$fraction, levels = c("Sand", "Mud", "Gravel"))
+
+p_all_errors <- ggplot(errors_long, aes(x = error, fill = fraction)) +
+  geom_histogram(bins = 30, color = "white", alpha = 0.85, show.legend = FALSE) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "black", linewidth = 0.6) +
+  scale_fill_manual(values = c(
+    "Sand"   = "#F6D173",
+    "Mud"    = "#7F9953",
+    "Gravel" = "#B95246"
+  )) +
+  facet_wrap(~ fraction, scales = "free_y") +
+  labs(
+    title = "Sediment Interpolation Residual Distributions (Natural Neighbor)",
+    x     = "Residual Error (Observed - Predicted, %)",
+    y     = "Frequency (Number of Samples)"
+  ) +
+  theme_minimal(base_size = 11)
+
+print(p_all_errors)
+
+ggsave(
+  filename = "figures/accuracy_sediment_errors_panel.png",
+  plot     = p_all_errors,
+  width    = 17,
+  height   = 9,
+  units    = "cm",
+  dpi      = 300,
+  bg       = "white"
+)

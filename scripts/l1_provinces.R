@@ -1,72 +1,25 @@
-#Defining oceanic provinces
+# ==============================================================================
+# REVIMAR-MAP: Oceanic Provinces Classification & Export (Level 1)
+# Applies sequential map algebra on smoothed GEBCO bathymetry and slope,
+# integrates seamounts, filters noise (sieve), embeds RAT/CLUT metadata, and
+# exports Level 1 products (8-bit GeoTIFF, GeoPackage, EN/PT QML, and GeoJSON).
+# ==============================================================================
 
-# 1. Loading Packages and Data ----
+# 1. Load Packages and Configuration ----
+packages <- c("terra", "sf", "rmapshaper")
 
-packages<-c('terra','sf','rmapshaper')
-
-package.check <- lapply(packages, FUN = function(x) {
-  if (!require(x, character.only = TRUE)) {
-    install.packages(x, dependencies = TRUE)
-    library(x, character.only = TRUE)
+invisible(lapply(packages, function(pkg) {
+  if (!require(pkg, character.only = TRUE)) {
+    install.packages(pkg, dependencies = TRUE)
+    library(pkg, character.only = TRUE)
   }
-})
+}))
 
-##1.1. Load and preprocess data--------
-crs_albers_brasil <- "+proj=aea +lat_0=-12 +lon_0=-54 +lat_1=-2 +lat_2=-22 +x_0=5000000 +y_0=10000000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs"
-
-ss<-read_sf('data/raw/area_estudo.shp')
-ss<-st_transform(ss,crs_albers_brasil)
-plot(ss)
-
-
-###DHN----
-# bat_dhn<-rast('data/raw/dtm_leplac/batimetria_dhn.tif')
-# bat_dhn<-project(bat_dhn,crs_albers_brasil)
-# bat_dhn<-mask(bat_dhn,ss)
-# writeRaster(bat_dhn,'data/processed/bathymetry_dhn.tif',overwrite=T)
-bat_dhn<-rast('data/processed/bathymetry_dhn.tif')
-plot(bat_dhn)
-
-
-###GEBCO----
-# bat_gebco<-rast('data/raw/gebco/gebco_2026_n10.0_s-38.0_w-55.0_e-24.0_geotiff.tif')
-# 
-# bat<-project(bat_gebco,crs_albers_brasil)
-# bat<-project(bat_dhn,crs_albers_brasil)
-# plot(bat)
-# bat<-mask(bat,ss)
-# # bat<-subst(bat, from=0, to=NA)
-# 
-# bat<-clamp(bat, upper = 0)
-# plot(bat)
-# 
-# writeRaster(bat,'data/processed/bathymetry_gebco.tif',overwrite=T)
+# 2. Load input data ----
 bat<-rast('data/processed/bathymetry_gebco.tif')
-
-#Smooth bathymetry
-bat<- focal(bat, w = 7, fun = "mean", na.rm = TRUE)
-plot(bat, main = "Batimetria Suavizada (GEBCO)")
-writeRaster(bat,'data/processed/bathymetry_gebco_smooth.tif',overwrite=T)
-
-
-
-# 2. Calculate Slope (in degrees)-----------
-# Essential to distinguish flat plains (basins/shelves) from steep structural zones (slopes/talus)
-slope_deg <- terrain(bat, v = "slope", unit = "degrees")
-plot(slope_deg)
-
-
-## Focal filter---------
-slope_degf <- focal(slope_deg, 
-                    w = 7,
-                    fun = 'max', 
-                    na.rm = TRUE)
-
-plot(slope_degf)
-writeRaster(slope_degf,'data/processed/bathymetry_gebco_slope_smooth.tif',overwrite=T)
-
-
+slope_deg<-rast('data/processed/bathymetry_gebco_slope_smooth.tif')
 # 3. Apply the Classification Logic (Sequential Map Algebra) ----
+
 benthic_zones <- rast(bat)
 values(benthic_zones) <- NA
 
@@ -104,14 +57,13 @@ plot(benthic_zones)
 
 # 4. Adding seamounts ----
 # Load the seamounts shapefile  generated in QGIS
-seamounts_vec <- read_sf('gis/gis_revimar.gpkg',layer='seamounts')
-seamounts_vec<-st_transform(seamounts_vec,crs_albers_brasil)
+seamounts_vec <- read_sf('data/processed/vector/revimar_input.gpkg',layer='seamounts')
+seamounts_vec<-st_transform(seamounts_vec,10857)
 seamounts_rast <- rasterize(seamounts_vec, benthic_zones, field = 5, background = NA)
 plot(seamounts_rast)
 
 benthic_zones<-cover(seamounts_rast,benthic_zones)
 plot(benthic_zones)
-writeRaster(benthic_zones,'outputs/l1_benthic_provinces_raw.tif',overwrite=T)
 
 #5. Noize Reduction-----------
 
@@ -167,6 +119,7 @@ habitat_table <- data.frame(
   )
 )
 
+write.csv(habitat_table,'outputs/l1_color_table.csv')
 levels(benthic_zones_final) <- habitat_table
 
 
@@ -189,7 +142,7 @@ dev.off()
 
 writeRaster(
   benthic_zones_final,
-  "outputs/l1_benthic_provinces.tif",
+  "outputs/raster/l1_benthic_provinces.tif",
   datatype  = "INT1U",
   overwrite = TRUE,
   gdal      = c("COMPRESS=DEFLATE")
@@ -225,14 +178,14 @@ values(l1_vec) <- attr_df
 print(head(as.data.frame(l1_vec)))
 
 # Insert L1 layer into the unified GeoPackage without erasing L2 and L3
-gpkg_out <- "outputs/revimar_benthic_habitats.gpkg"
+gpkg_out <- "outputs/vector/revimar_benthic_habitats.gpkg"
 
 if (file.exists(gpkg_out)) {
   writeVector(
     l1_vec,
     filename  = gpkg_out,
     layer     = "l1_benthic_provinces",
-    insert    = FALSE,
+    insert    = TRUE,
     overwrite = TRUE
   )
 } else {
@@ -299,10 +252,10 @@ build_qgis_qml <- function(rat_df,
 
 # Export English and Portuguese QML files (UTF-8 encoded to preserve accents)
 qml_l1_en <- build_qgis_qml(l1_reference, attr_field = "id", label_field = "habitat_en")
-writeLines(enc2utf8(qml_l1_en), "outputs/l1_benthic_provinces.qml", useBytes = TRUE)
+writeLines(enc2utf8(qml_l1_en), "outputs/vector/l1_benthic_provinces.qml", useBytes = TRUE)
 
 qml_l1_pt <- build_qgis_qml(l1_reference, attr_field = "id", label_field = "habitat_pt")
-writeLines(enc2utf8(qml_l1_pt), "outputs/l1_benthic_provinces_pt.qml", useBytes = TRUE)
+writeLines(enc2utf8(qml_l1_pt), "outputs/vector/l1_benthic_provinces_pt.qml", useBytes = TRUE)
 
 
 # 9. Web-Ready Vector Export (WGS 84 GeoJSON for SeaSketch / Mapbox) ----
@@ -317,15 +270,16 @@ if (requireNamespace("rmapshaper", quietly = TRUE)) {
   )
   sf::st_write(
     l1_web_sf,
-    "outputs/l1_benthic_provinces_web.geojson",
+    "outputs/web/l1_benthic_provinces_web.geojson",
     delete_dsn = TRUE,
     quiet      = TRUE
   )
 } else {
   writeVector(
     l1_wgs84,
-    "outputs/l1_benthic_provinces_web.geojson",
+    "outputs/web/l1_benthic_provinces_web.geojson",
     filetype  = "GeoJSON",
     overwrite = TRUE
   )
 }
+

@@ -47,13 +47,10 @@ po/*~
 rsconnect/
 
 # Data folders
-input_data/
-output_data/
-rda/
-old/
 outputs/
 data/
 gis/
+scripts/drat/
 
 /.quarto/
 **/*.quarto_ipynb

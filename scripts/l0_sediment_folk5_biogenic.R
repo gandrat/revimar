@@ -11,12 +11,13 @@ package.check <- lapply(packages, FUN = function(x) {
 })
 
 # 1. Loading Environment and Data ----
-sed <- rast('data/processed/sediment.tif')
-plot(sed)
+sand   <- rast('data/processed/nn_sand.tif')
+mud    <- rast('data/processed/nn_mud.tif')
+gravel <- rast('data/processed/nn_gravel.tif')
 
-sand   <- sed$sand
-mud    <- sed$mud
-gravel <- sed$gravel
+sand<-project(sand, 'epsg:10857')
+mud<-project(mud, 'epsg:10857')
+gravel<-project(gravel, 'epsg:10857')
 
 # 2. Raster Math Normalization (100% Assurance) ----
 sand   <- clamp(sand, lower = 0)
@@ -31,7 +32,7 @@ mud_norm    <- (mud / total_sum) * 100
 gravel_norm <- (gravel / total_sum) * 100
 
 sed_norm <- c(sand_norm, mud_norm, gravel_norm)
-writeRaster(sed_norm, 'data/processed/sediment_norm.tif', overwrite = TRUE)
+
 
 # 3. Calculate Sand/Mud Ratio (Diagram Axis) ----
 sum_sand_mud <- sand_norm + mud_norm
@@ -53,10 +54,10 @@ folk_classes <-
                  ifel(gravel_norm < 5 & sand_ratio < 90, 4, NA))))
 
 plot(folk_classes)
+
 # 5. Add Biogenic Substrate (Class 5) ----
-bio <- read_sf('gis/gis_revimar.gpkg', layer = 'biogenico')
-bio_vect <- project(vect(bio), folk_classes)
-bio_rast <- rasterize(bio_vect, folk_classes, touches = TRUE)
+bio <- read_sf('data/processed/vector/revimar_input.gpkg', layer = 'biogenico')
+bio_rast <- rasterize(bio, folk_classes, touches = TRUE)
 
 # Substitui pela classe 5 (Biogenic) onde houver polígono biogênico
 sediment_classes <- ifel(!is.na(bio_rast), 5, folk_classes)
@@ -100,7 +101,6 @@ jpeg(filename = "figures/sediment_eunis_biogenic.jpg",
 plot(sediment_classes, main = "EUNIS Folk & Biogenic Substrates")
 dev.off()
 
-plot(sediment_classes, main = "EUNIS Folk & Biogenic Substrates")
 
 # 9. Export Final GeoTIFF ----
 writeRaster(
